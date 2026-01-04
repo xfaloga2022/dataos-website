@@ -1,0 +1,3382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data OS - نظام خدمات الألعاب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        :root {
+            --primary: #2a3b8f;
+            --secondary: #ff6b35;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #28a745;
+            --gray: #6c757d;
+            --purple: #8a2be2;
+            --info: #17a2b8;
+            --warning: #ffc107;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7ff 0%, #eef1ff 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* الهيدر والتنقل */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a2a7a 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+        
+        .logo-icon {
+            background: var(--secondary);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(255, 107, 53, 0.3);
+        }
+        
+        .logo-text {
+            font-size: 28px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .logo-text span {
+            color: var(--secondary);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 18px;
+            transition: all 0.3s;
+            padding: 8px 15px;
+            border-radius: 6px;
+            position: relative;
+        }
+        
+        nav a:hover {
+            color: var(--secondary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        nav a.active {
+            background: rgba(255, 107, 53, 0.2);
+            color: var(--secondary);
+        }
+        
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 15px;
+            right: 15px;
+            height: 3px;
+            background-color: var(--secondary);
+            border-radius: 3px;
+        }
+        
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary) 0%, #ff8533 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #e05a2b 0%, #ff7320 100%);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+            background: rgba(255, 107, 53, 0.1);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #34ce57 100%);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #218838 0%, #28a745 100%);
+        }
+        
+        .btn-purple {
+            background: linear-gradient(135deg, var(--purple) 0%, #9d4edd 100%);
+            color: white;
+        }
+        
+        .btn-purple:hover {
+            background: linear-gradient(135deg, #7a1fd1 0%, #8a2be2 100%);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, var(--info) 0%, #39c0ed 100%);
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: linear-gradient(135deg, #138496 0%, #17a2b8 100%);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #ffd54f 100%);
+            color: #212529;
+        }
+        
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #e0a800 0%, #ffc107 100%);
+        }
+        
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        /* المحتوى الرئيسي */
+        main {
+            padding: 40px 0;
+            min-height: calc(100vh - 250px);
+        }
+        
+        .page-title {
+            text-align: center;
+            margin-bottom: 50px;
+            color: var(--primary);
+            font-size: 36px;
+            position: relative;
+            padding-bottom: 20px;
+        }
+        
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 50%;
+            transform: translateX(50%);
+            width: 150px;
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            border-radius: 3px;
+        }
+        
+        /* قسم الخدمات والألعاب والبرامج */
+        .services-section, .games-section, .programs-section {
+            margin-bottom: 60px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-title {
+            font-size: 28px;
+            color: var(--primary);
+            margin-bottom: 30px;
+            border-right: 6px solid;
+            padding-right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title i {
+            font-size: 24px;
+        }
+        
+        .services-section .section-title {
+            border-right-color: var(--secondary);
+        }
+        
+        .games-section .section-title {
+            border-right-color: var(--success);
+        }
+        
+        .programs-section .section-title {
+            border-right-color: var(--purple);
+        }
+        
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .item-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+        
+        .item-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .item-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .item-card:hover::before {
+            opacity: 1;
+        }
+        
+        .item-header {
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .item-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shine 3s infinite linear;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        .service-header {
+            background: linear-gradient(135deg, var(--secondary) 0%, #ff8533 100%);
+        }
+        
+        .game-header {
+            background: linear-gradient(135deg, var(--success) 0%, #34ce57 100%);
+        }
+        
+        .program-header {
+            background: linear-gradient(135deg, var(--purple) 0%, #9d4edd 100%);
+        }
+        
+        .item-header h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .item-body {
+            padding: 25px;
+            position: relative;
+        }
+        
+        .item-description {
+            color: var(--gray);
+            margin-bottom: 25px;
+            font-size: 16px;
+            line-height: 1.8;
+            min-height: 80px;
+        }
+        
+        .item-price {
+            font-size: 26px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        
+        .service-price {
+            color: var(--secondary);
+            border: 2px solid rgba(255, 107, 53, 0.2);
+        }
+        
+        .game-price {
+            color: var(--success);
+            border: 2px solid rgba(40, 167, 69, 0.2);
+        }
+        
+        .program-price {
+            color: var(--purple);
+            border: 2px solid rgba(138, 43, 226, 0.2);
+        }
+        
+        .item-controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            width: fit-content;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .quantity-btn {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: none;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .quantity-btn:hover {
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            color: var(--primary);
+        }
+        
+        .quantity-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .quantity-input {
+            width: 60px;
+            height: 45px;
+            border: none;
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+            background: white;
+            color: var(--dark);
+        }
+        
+        .quantity-input:focus {
+            outline: none;
+            background: #f8f9fa;
+        }
+        
+        /* سلة المشتريات */
+        .cart-section {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            margin-top: 50px;
+            border-top: 8px solid var(--secondary);
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .cart-items {
+            margin-bottom: 30px;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            transition: all 0.3s;
+        }
+        
+        .cart-item:hover {
+            background: linear-gradient(90deg, rgba(255,107,53,0.05) 0%, rgba(255,255,255,0) 100%);
+            padding-right: 25px;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cart-item-name {
+            font-weight: 700;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .service-item {
+            color: var(--secondary);
+        }
+        
+        .game-item {
+            color: var(--success);
+        }
+        
+        .program-item {
+            color: var(--purple);
+        }
+        
+        .cart-item-price {
+            font-weight: 800;
+            font-size: 20px;
+        }
+        
+        .cart-total {
+            text-align: left;
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            padding: 25px 0;
+            border-top: 3px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .cart-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 20px;
+        }
+        
+        /* الفاتورة */
+        .invoice {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            max-width: 900px;
+            margin: 0 auto;
+            border-top: 8px solid var(--secondary);
+            animation: zoomIn 0.5s ease-out;
+        }
+        
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .invoice-header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #eee;
+            padding-bottom: 30px;
+        }
+        
+        .invoice-logo {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .invoice-logo span {
+            color: var(--secondary);
+        }
+        
+        .invoice-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .invoice-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 40px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .invoice-table th, .invoice-table td {
+            padding: 18px 20px;
+            text-align: right;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .invoice-table th {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a2a7a 100%);
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .invoice-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .invoice-table tbody tr:hover {
+            background: linear-gradient(90deg, rgba(255,107,53,0.05) 0%, rgba(255,255,255,0) 100%);
+        }
+        
+        .invoice-table tfoot td {
+            font-weight: 800;
+            font-size: 22px;
+            color: var(--primary);
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        
+        .invoice-actions {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        /* صفحات تسجيل الدخول والإدارة */
+        .auth-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 70vh;
+        }
+        
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 500px;
+            border-top: 8px solid var(--secondary);
+            animation: slideIn 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .auth-title {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 40px;
+            font-size: 32px;
+            position: relative;
+            padding-bottom: 20px;
+        }
+        
+        .auth-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 50%;
+            transform: translateX(50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            border-radius: 2px;
+        }
+        
+        .form-group {
+            margin-bottom: 30px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 700;
+            color: var(--dark);
+            font-size: 17px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            background: white;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(42, 59, 143, 0.1);
+        }
+        
+        /* لوحة التحكم */
+        .admin-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .admin-tabs {
+            display: flex;
+            border-bottom: 3px solid #eee;
+            margin-bottom: 40px;
+            overflow-x: auto;
+        }
+        
+        .admin-tab {
+            padding: 18px 30px;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--gray);
+            transition: all 0.3s;
+            border-bottom: 4px solid transparent;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .admin-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--secondary);
+            background: linear-gradient(135deg, rgba(255,107,53,0.05) 0%, rgba(255,255,255,0) 100%);
+        }
+        
+        .admin-tab:hover {
+            color: var(--primary);
+            background: linear-gradient(135deg, rgba(255,107,53,0.05) 0%, rgba(255,255,255,0) 100%);
+        }
+        
+        .admin-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .admin-content.active {
+            display: block;
+        }
+        
+        .add-item-form {
+            max-width: 700px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* قسم إدارة البيانات السحابية */
+        .data-management-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+            border-top: 8px solid var(--info);
+            margin-bottom: 40px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .management-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .backup-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            padding: 35px;
+            margin-top: 40px;
+            border: 3px dashed #ccc;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+        
+        .backup-section h3 {
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .backup-actions {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .status-message {
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 25px;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+            font-weight: 600;
+            border-right: 6px solid;
+        }
+        
+        .status-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border-right-color: #28a745;
+            display: block;
+        }
+        
+        .status-error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-right-color: #dc3545;
+            display: block;
+        }
+        
+        .status-info {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            color: #0c5460;
+            border-right-color: #17a2b8;
+            display: block;
+        }
+        
+        .status-warning {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+            border-right-color: #ffc107;
+            display: block;
+        }
+        
+        /* التنبيهات والإشعارات */
+        .notification {
+            position: fixed;
+            top: 100px;
+            left: 30px;
+            padding: 20px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 2000;
+            animation: slideInRight 0.5s ease-out, fadeOut 0.5s ease-out 2.5s forwards;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            max-width: 400px;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateX(-100%); }
+        }
+        
+        .notification-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-right: 6px solid #155724;
+        }
+        
+        .notification-error {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+            border-right: 6px solid #721c24;
+        }
+        
+        .notification-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+            border-right: 6px solid #0c5460;
+        }
+        
+        /* الشريط الجانبي للمسؤول */
+        .admin-sidebar {
+            position: fixed;
+            right: -300px;
+            top: 0;
+            width: 300px;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary) 0%, #1a2a7a 100%);
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 999;
+            box-shadow: -5px 0 30px rgba(0,0,0,0.2);
+        }
+        
+        .admin-sidebar.active {
+            right: 0;
+        }
+        
+        .sidebar-toggle {
+            position: fixed;
+            right: 20px;
+            top: 100px;
+            background: var(--secondary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 998;
+            box-shadow: 0 5px 15px rgba(255,107,53,0.4);
+            transition: all 0.3s;
+        }
+        
+        .sidebar-toggle:hover {
+            transform: scale(1.1);
+        }
+        
+        /* الفوتر */
+        footer {
+            background: linear-gradient(135deg, var(--dark) 0%, #343a40 100%);
+            color: white;
+            padding: 50px 0 30px;
+            margin-top: 80px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-section h3 {
+            color: var(--secondary);
+            margin-bottom: 25px;
+            font-size: 22px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 80px;
+            height: 3px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-links a {
+            color: #ccc;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary);
+            padding-right: 10px;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        .payment-method {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        
+        /* المخفي */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .container {
+                width: 95%;
+            }
+            
+            .items-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .header-content {
+                flex-direction: column;
+                gap: 25px;
+            }
+            
+            nav ul {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .items-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 25px;
+            }
+            
+            .management-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-tabs {
+                flex-wrap: wrap;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .invoice-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .cart-actions, .invoice-actions {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .footer-section h3::after {
+                right: 50%;
+                transform: translateX(50%);
+            }
+            
+            .admin-tab {
+                padding: 15px 20px;
+                font-size: 14px;
+            }
+            
+            .page-title {
+                font-size: 28px;
+            }
+            
+            .section-title {
+                font-size: 24px;
+            }
+            
+            .cart-total {
+                font-size: 28px;
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .auth-card {
+                padding: 30px;
+            }
+            
+            .admin-panel {
+                padding: 25px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .logo-text {
+                font-size: 24px;
+            }
+            
+            nav a {
+                font-size: 16px;
+                padding: 6px 12px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .item-card {
+                max-width: 100%;
+            }
+            
+            .invoice {
+                padding: 25px;
+            }
+            
+            .admin-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+        }
+        
+        /* تأثيرات إضافية */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 107, 53, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0); }
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- الهيدر -->
+    <header>
+        <div class="container header-content">
+            <div class="logo" id="logo">
+                <div class="logo-icon">OS</div>
+                <div class="logo-text">Data <span>OS</span></div>
+            </div>
+            
+            <nav>
+                <ul>
+                    <li><a href="#" class="active" id="home-link"><i class="fas fa-home"></i> الرئيسية</a></li>
+                    <li><a href="#" id="services-link"><i class="fas fa-cogs"></i> الخدمات</a></li>
+                    <li><a href="#" id="games-link"><i class="fas fa-gamepad"></i> الألعاب</a></li>
+                    <li><a href="#" id="programs-link"><i class="fas fa-laptop-code"></i> البرامج</a></li>
+                    <li><a href="#" id="cart-link"><i class="fas fa-shopping-cart"></i> سلة المشتريات</a></li>
+                    <li><a href="#" id="invoice-link" class="hidden"><i class="fas fa-file-invoice"></i> الفاتورة</a></li>
+                    <li><a href="#" id="admin-link" class="hidden"><i class="fas fa-user-shield"></i> لوحة التحكم</a></li>
+                    <li><a href="#" id="data-link" class="hidden"><i class="fas fa-cloud"></i> إدارة البيانات</a></li>
+                </ul>
+            </nav>
+            
+            <div class="user-controls">
+                <button class="btn btn-secondary" id="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> <span id="login-text">تسجيل دخول</span>
+                </button>
+                <button class="btn btn-primary pulse" id="checkout-btn">
+                    <i class="fas fa-check-circle"></i> إتمام الطلب
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط المسؤول الجانبي -->
+    <div class="admin-sidebar" id="admin-sidebar">
+        <h3 style="color: white; margin-bottom: 30px; text-align: center;">إدارة سريعة</h3>
+        <ul style="list-style: none;">
+            <li style="margin-bottom: 15px;">
+                <button class="btn btn-success btn-small" style="width: 100%;" onclick="showNotification('success', 'تم تحديث النظام')">
+                    <i class="fas fa-sync"></i> تحديث النظام
+                </button>
+            </li>
+            <li style="margin-bottom: 15px;">
+                <button class="btn btn-info btn-small" style="width: 100%;" onclick="showPage('admin-page')">
+                    <i class="fas fa-tachometer-alt"></i> لوحة التحكم
+                </button>
+            </li>
+            <li style="margin-bottom: 15px;">
+                <button class="btn btn-warning btn-small" style="width: 100%;" onclick="exportData()">
+                    <i class="fas fa-download"></i> تصدير البيانات
+                </button>
+            </li>
+            <li style="margin-bottom: 15px;">
+                <button class="btn btn-purple btn-small" style="width: 100%;" onclick="showPage('admin-page'); document.querySelector('[data-tab=\"data\"]').click()">
+                    <i class="fas fa-cloud-upload-alt"></i> مزامنة السحابة
+                </button>
+            </li>
+            <li>
+                <button class="btn btn-secondary btn-small" style="width: 100%;" onclick="document.getElementById('admin-sidebar').classList.remove('active')">
+                    <i class="fas fa-times"></i> إغلاق
+                </button>
+            </li>
+        </ul>
+        
+        <div style="margin-top: 40px; color: #ccc; font-size: 14px;">
+            <p><i class="fas fa-chart-line"></i> إحصائيات النظام:</p>
+            <ul style="padding-right: 20px; margin-top: 15px;">
+                <li>عدد الخدمات: <span id="sidebar-services-count">4</span></li>
+                <li>عدد الألعاب: <span id="sidebar-games-count">4</span></li>
+                <li>عدد البرامج: <span id="sidebar-programs-count">4</span></li>
+                <li>إجمالي الفواتير: <span id="sidebar-invoices-count">0</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- زر فتح الشريط الجانبي -->
+    <div class="sidebar-toggle hidden" id="sidebar-toggle">
+        <i class="fas fa-bars"></i>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="container">
+        <!-- الشاشة الرئيسية -->
+        <section id="home-page">
+            <h1 class="page-title">مرحبًا بكم في موقع <span style="color: var(--secondary);">Data OS</span></h1>
+            <p style="text-align: center; font-size: 20px; margin-bottom: 40px; color: var(--gray); max-width: 900px; margin-left: auto; margin-right: auto; line-height: 1.8;">
+                نظام متكامل لشراء خدمات الألعاب الإلكترونية، داتا الألعاب، والبرامج الحاسوبية. اختر ما يناسبك من خدمات وألعاب وبرامج، ثم قم بإتمام الطلب وطباعة الفاتورة.
+            </p>
+            
+            <!-- إحصائيات سريعة -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-bottom: 50px;">
+                <div style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 2px solid rgba(255,107,53,0.1);">
+                    <div style="font-size: 36px; font-weight: 800; color: var(--secondary);" id="stats-services">4</div>
+                    <div style="color: var(--dark); font-weight: 600;">خدمة متاحة</div>
+                </div>
+                <div style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 2px solid rgba(40,167,69,0.1);">
+                    <div style="font-size: 36px; font-weight: 800; color: var(--success);" id="stats-games">4</div>
+                    <div style="color: var(--dark); font-weight: 600;">لعبة متاحة</div>
+                </div>
+                <div style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 2px solid rgba(138,43,226,0.1);">
+                    <div style="font-size: 36px; font-weight: 800; color: var(--purple);" id="stats-programs">4</div>
+                    <div style="color: var(--dark); font-weight: 600;">برنامج متاح</div>
+                </div>
+                <div style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 2px solid rgba(23,162,184,0.1);">
+                    <div style="font-size: 36px; font-weight: 800; color: var(--info);" id="stats-invoices">0</div>
+                    <div style="color: var(--dark); font-weight: 600;">فاتورة مكتملة</div>
+                </div>
+            </div>
+            
+            <!-- قسم الخدمات -->
+            <section class="services-section" id="services-section">
+                <h2 class="section-title"><i class="fas fa-cogs"></i> الخدمات المتاحة</h2>
+                <div class="items-grid" id="services-container">
+                    <!-- سيتم تعبئتها بالخدمات عبر الجافاسكريبت -->
+                </div>
+            </section>
+            
+            <!-- قسم الألعاب -->
+            <section class="games-section" id="games-section">
+                <h2 class="section-title"><i class="fas fa-gamepad"></i> داتا الألعاب المتاحة</h2>
+                <div class="items-grid" id="games-container">
+                    <!-- سيتم تعبئتها بالألعاب عبر الجافاسكريبت -->
+                </div>
+            </section>
+            
+            <!-- قسم البرامج -->
+            <section class="programs-section" id="programs-section">
+                <h2 class="section-title"><i class="fas fa-laptop-code"></i> البرامج المتاحة</h2>
+                <div class="items-grid" id="programs-container">
+                    <!-- سيتم تعبئتها بالبرامج عبر الجافاسكريبت -->
+                </div>
+            </section>
+            
+            <!-- سلة المشتريات -->
+            <section class="cart-section" id="cart-section">
+                <h2 class="section-title"><i class="fas fa-shopping-cart"></i> سلة المشتريات</h2>
+                <div class="cart-items" id="cart-items">
+                    <!-- سيتم تعبئتها بالعناصر المختارة -->
+                </div>
+                <div class="cart-total" id="cart-total">
+                    <span>المجموع الكلي:</span>
+                    <span id="total-amount">0 ل.س</span>
+                </div>
+                <div class="cart-actions">
+                    <button class="btn btn-secondary" id="clear-cart">
+                        <i class="fas fa-trash"></i> تفريغ السلة
+                    </button>
+                    <button class="btn btn-success" id="generate-invoice">
+                        <i class="fas fa-file-invoice-dollar"></i> إنشاء الفاتورة
+                    </button>
+                </div>
+            </section>
+        </section>
+        
+        <!-- صفحة الفاتورة -->
+        <section id="invoice-page" class="hidden">
+            <h1 class="page-title"><i class="fas fa-file-invoice"></i> فاتورة الشراء</h1>
+            <div class="invoice" id="invoice-content">
+                <!-- سيتم تعبئتها بالفاتورة -->
+            </div>
+            <div class="invoice-actions">
+                <button class="btn btn-secondary" id="back-to-home">
+                    <i class="fas fa-arrow-right"></i> العودة للرئيسية
+                </button>
+                <button class="btn btn-primary" id="print-invoice">
+                    <i class="fas fa-print"></i> طباعة الفاتورة
+                </button>
+                <button class="btn btn-success" id="download-invoice-pdf">
+                    <i class="fas fa-download"></i> تحميل PDF
+                </button>
+            </div>
+        </section>
+        
+        <!-- صفحة تسجيل الدخول -->
+        <section id="login-page" class="hidden auth-section">
+            <div class="auth-card">
+                <h2 class="auth-title"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</h2>
+                <div class="form-group">
+                    <label for="username"><i class="fas fa-user"></i> اسم المستخدم</label>
+                    <input type="text" id="username" class="form-control" placeholder="أدخل اسم المستخدم" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> كلمة المرور</label>
+                    <input type="password" id="password" class="form-control" placeholder="أدخل كلمة المرور" autocomplete="current-password">
+                </div>
+                <div class="form-group">
+                    <label for="user-type"><i class="fas fa-user-tag"></i> نوع الحساب</label>
+                    <select id="user-type" class="form-control">
+                        <option value="user">👤 مستخدم عادي</option>
+                        <option value="admin">👑 مسؤول النظام</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; padding: 15px;" id="login-submit">
+                    <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                </button>
+                
+                <div style="margin-top: 30px; padding: 20px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 10px;">
+                    <h4 style="color: var(--primary); margin-bottom: 10px;"><i class="fas fa-info-circle"></i> بيانات تجريبية</h4>
+                    <p style="color: var(--gray); font-size: 14px; margin-bottom: 5px;"><strong>مسؤول:</strong> admin / admin123</p>
+                    <p style="color: var(--gray); font-size: 14px;"><strong>مستخدم:</strong> user / 1234</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- صفحة لوحة التحكم -->
+        <section id="admin-page" class="hidden">
+            <h1 class="page-title"><i class="fas fa-user-shield"></i> لوحة تحكم المسؤول</h1>
+            
+            <div class="admin-panel">
+                <div class="admin-tabs">
+                    <div class="admin-tab active" data-tab="services">
+                        <i class="fas fa-cogs"></i> إدارة الخدمات
+                    </div>
+                    <div class="admin-tab" data-tab="games">
+                        <i class="fas fa-gamepad"></i> إدارة الألعاب
+                    </div>
+                    <div class="admin-tab" data-tab="programs">
+                        <i class="fas fa-laptop-code"></i> إدارة البرامج
+                    </div>
+                    <div class="admin-tab" data-tab="invoices">
+                        <i class="fas fa-file-invoice-dollar"></i> الفواتير والمبيعات
+                    </div>
+                    <div class="admin-tab" data-tab="data">
+                        <i class="fas fa-cloud"></i> إدارة البيانات
+                    </div>
+                </div>
+                
+                <!-- إدارة الخدمات -->
+                <div id="services-tab" class="admin-content active">
+                    <h3 style="margin-bottom: 25px; color: var(--primary); border-bottom: 3px solid var(--secondary); padding-bottom: 15px;">
+                        <i class="fas fa-plus-circle"></i> إضافة خدمة جديدة
+                    </h3>
+                    <form class="add-item-form" id="add-service-form">
+                        <div class="form-group">
+                            <label for="service-name"><i class="fas fa-tag"></i> اسم الخدمة</label>
+                            <input type="text" id="service-name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="service-description"><i class="fas fa-align-left"></i> وصف الخدمة</label>
+                            <textarea id="service-description" class="form-control" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="service-price"><i class="fas fa-money-bill-wave"></i> سعر الخدمة (ل.س)</label>
+                            <input type="number" id="service-price" class="form-control" min="0" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> إضافة الخدمة
+                        </button>
+                    </form>
+                    
+                    <h3 style="margin: 50px 0 25px; color: var(--primary); border-bottom: 3px solid var(--secondary); padding-bottom: 15px;">
+                        <i class="fas fa-list"></i> الخدمات الحالية
+                    </h3>
+                    <div id="admin-services-container">
+                        <!-- سيتم تعبئتها بالخدمات -->
+                    </div>
+                </div>
+                
+                <!-- إدارة الألعاب -->
+                <div id="games-tab" class="admin-content">
+                    <h3 style="margin-bottom: 25px; color: var(--primary); border-bottom: 3px solid var(--success); padding-bottom: 15px;">
+                        <i class="fas fa-plus-circle"></i> إضافة لعبة جديدة
+                    </h3>
+                    <form class="add-item-form" id="add-game-form">
+                        <div class="form-group">
+                            <label for="game-name"><i class="fas fa-tag"></i> اسم اللعبة</label>
+                            <input type="text" id="game-name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="game-description"><i class="fas fa-align-left"></i> وصف اللعبة</label>
+                            <textarea id="game-description" class="form-control" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="game-price"><i class="fas fa-money-bill-wave"></i> سعر اللعبة (ل.س)</label>
+                            <input type="number" id="game-price" class="form-control" min="0" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> إضافة اللعبة
+                        </button>
+                    </form>
+                    
+                    <h3 style="margin: 50px 0 25px; color: var(--primary); border-bottom: 3px solid var(--success); padding-bottom: 15px;">
+                        <i class="fas fa-list"></i> الألعاب الحالية
+                    </h3>
+                    <div id="admin-games-container">
+                        <!-- سيتم تعبئتها بالألعاب -->
+                    </div>
+                </div>
+                
+                <!-- إدارة البرامج -->
+                <div id="programs-tab" class="admin-content">
+                    <h3 style="margin-bottom: 25px; color: var(--primary); border-bottom: 3px solid var(--purple); padding-bottom: 15px;">
+                        <i class="fas fa-plus-circle"></i> إضافة برنامج جديد
+                    </h3>
+                    <form class="add-item-form" id="add-program-form">
+                        <div class="form-group">
+                            <label for="program-name"><i class="fas fa-tag"></i> اسم البرنامج</label>
+                            <input type="text" id="program-name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="program-description"><i class="fas fa-align-left"></i> وصف البرنامج</label>
+                            <textarea id="program-description" class="form-control" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="program-price"><i class="fas fa-money-bill-wave"></i> سعر البرنامج (ل.س)</label>
+                            <input type="number" id="program-price" class="form-control" min="0" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> إضافة البرنامج
+                        </button>
+                    </form>
+                    
+                    <h3 style="margin: 50px 0 25px; color: var(--primary); border-bottom: 3px solid var(--purple); padding-bottom: 15px;">
+                        <i class="fas fa-list"></i> البرامج الحالية
+                    </h3>
+                    <div id="admin-programs-container">
+                        <!-- سيتم تعبئتها بالبرامج -->
+                    </div>
+                </div>
+                
+                <!-- الفواتير والمبيعات -->
+                <div id="invoices-tab" class="admin-content">
+                    <h3 style="margin-bottom: 25px; color: var(--primary); border-bottom: 3px solid var(--warning); padding-bottom: 15px;">
+                        <i class="fas fa-file-invoice"></i> الفواتير المسجلة
+                    </h3>
+                    <div id="invoices-list">
+                        <!-- سيتم تعبئتها بالفواتير -->
+                    </div>
+                    
+                    <h3 style="margin: 50px 0 25px; color: var(--primary); border-bottom: 3px solid var(--warning); padding-bottom: 15px;">
+                        <i class="fas fa-chart-bar"></i> إحصائيات المبيعات
+                    </h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px; margin-bottom: 40px;">
+                        <div style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border-top: 5px solid var(--primary);">
+                            <div style="font-size: 36px; font-weight: 800; color: var(--primary);" id="total-invoices">0</div>
+                            <div style="color: var(--gray); font-weight: 600;">إجمالي الفواتير</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border-top: 5px solid var(--success);">
+                            <div style="font-size: 36px; font-weight: 800; color: var(--success);" id="total-sales">0 ل.س</div>
+                            <div style="color: var(--gray); font-weight: 600;">إجمالي المبيعات</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border-top: 5px solid var(--secondary);">
+                            <div style="font-size: 36px; font-weight: 800; color: var(--secondary);" id="avg-invoice">0 ل.س</div>
+                            <div style="color: var(--gray); font-weight: 600;">متوسط قيمة الفاتورة</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border-top: 5px solid var(--purple);">
+                            <div style="font-size: 36px; font-weight: 800; color: var(--purple);" id="today-sales">0 ل.س</div>
+                            <div style="color: var(--gray); font-weight: 600;">مبيعات اليوم</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- إدارة البيانات السحابية -->
+                <div id="data-tab" class="admin-content">
+                    <div class="data-management-card">
+                        <h2 style="color: var(--primary); margin-bottom: 30px; border-bottom: 3px solid var(--info); padding-bottom: 15px;">
+                            <i class="fas fa-cloud-upload-alt"></i> إدارة البيانات السحابية - JSONbin.io
+                        </h2>
+                        
+                        <div class="form-group">
+                            <label for="jsonbin-api-key"><i class="fas fa-key"></i> Master API Key</label>
+                            <input type="password" id="jsonbin-api-key" class="form-control" 
+                                   placeholder="أدخل Master API Key الخاص بك من jsonbin.io">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="jsonbin-bin-id"><i class="fas fa-id-badge"></i> Bin ID</label>
+                            <input type="text" id="jsonbin-bin-id" class="form-control" 
+                                   placeholder="أدخل Bin ID الخاص بك">
+                            <small style="color: var(--gray); margin-top: 8px; display: block; font-size: 14px;">
+                                <i class="fas fa-info-circle"></i> مثال: 67a1b2c3d4e5f6g7h8i9j0k
+                            </small>
+                        </div>
+                        
+                        <div class="management-actions">
+                            <button class="btn btn-success" id="save-jsonbin-settings">
+                                <i class="fas fa-save"></i> حفظ الإعدادات
+                            </button>
+                            <button class="btn btn-info" id="test-jsonbin-connection">
+                                <i class="fas fa-wifi"></i> اختبار الاتصال
+                            </button>
+                            <button class="btn btn-primary" id="load-from-jsonbin">
+                                <i class="fas fa-cloud-download-alt"></i> تحميل من السحابة
+                            </button>
+                            <button class="btn btn-purple" id="save-to-jsonbin">
+                                <i class="fas fa-cloud-upload-alt"></i> حفظ في السحابة
+                            </button>
+                        </div>
+                        
+                        <div id="jsonbin-status" class="status-message"></div>
+                    </div>
+                    
+                    <!-- قسم النسخ الاحتياطية -->
+                    <div class="backup-section">
+                        <h3><i class="fas fa-database"></i> النسخ الاحتياطية</h3>
+                        
+                        <div class="backup-actions">
+                            <button class="btn btn-secondary" id="export-data">
+                                <i class="fas fa-file-export"></i> تصدير البيانات
+                            </button>
+                            <button class="btn btn-secondary" id="import-data">
+                                <i class="fas fa-file-import"></i> استيراد البيانات
+                            </button>
+                            <input type="file" id="import-file" accept=".json" style="display: none;">
+                            <button class="btn btn-warning" id="clear-all-data" onclick="clearAllData()">
+                                <i class="fas fa-trash-alt"></i> حذف جميع البيانات
+                            </button>
+                        </div>
+                        
+                        <div style="margin-top: 30px; color: var(--gray); font-size: 15px;">
+                            <p><i class="fas fa-lightbulb"></i> <strong>معلومات حول JSONbin.io:</strong></p>
+                            <ul style="padding-right: 25px; margin-top: 15px; line-height: 1.8;">
+                                <li>إنشاء حساب مجاني على <a href="https://jsonbin.io" target="_blank" style="color: var(--primary); font-weight: 600;">jsonbin.io</a></li>
+                                <li>الحصول على Master API Key من صفحة API Keys</li>
+                                <li>إنشاء Bin جديد ونسخ Bin ID من العنوان</li>
+                                <li>إدخال البيانات أعلاه وحفظ الإعدادات</li>
+                                <li>اختبار الاتصال ثم استخدام مزامنة البيانات</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- الفوتر -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>عن Data OS</h3>
+                    <p style="color: #ccc; line-height: 1.8; margin-top: 15px;">
+                        نظام متكامل لشراء خدمات الألعاب الإلكترونية، داتا الألعاب، والبرامج الحاسوبية. نوفر أفضل الحلول التقنية بأسعار منافسة.
+                    </p>
+                    <div style="margin-top: 25px; display: flex; gap: 15px;">
+                        <a href="#" style="color: white; font-size: 24px;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" style="color: white; font-size: 24px;"><i class="fab fa-twitter"></i></a>
+                        <a href="#" style="color: white; font-size: 24px;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" style="color: white; font-size: 24px;"><i class="fab fa-telegram"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>روابط سريعة</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" id="footer-home-link"><i class="fas fa-chevron-left"></i> الرئيسية</a></li>
+                        <li><a href="#" id="footer-services-link"><i class="fas fa-chevron-left"></i> الخدمات</a></li>
+                        <li><a href="#" id="footer-games-link"><i class="fas fa-chevron-left"></i> الألعاب</a></li>
+                        <li><a href="#" id="footer-programs-link"><i class="fas fa-chevron-left"></i> البرامج</a></li>
+                        <li><a href="#" id="footer-cart-link"><i class="fas fa-chevron-left"></i> سلة المشتريات</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>معلومات الاتصال</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-map-marker-alt"></i> سوريا، دمشق</a></li>
+                        <li><a href="tel:+963999999999"><i class="fas fa-phone"></i> +963 999 999 999</a></li>
+                        <li><a href="mailto:info@dataos.com"><i class="fas fa-envelope"></i> info@dataos.com</a></li>
+                        <li><a href="#"><i class="fas fa-clock"></i> 24/7 متوفرون</a></li>
+                    </ul>
+                    
+                    <div class="payment-method">
+                        <p><i class="fas fa-money-bill-wave"></i> طريقة الدفع: نقدًا (كاش) فقط</p>
+                        <p><i class="fas fa-coins"></i> جميع الأسعار بالليرة السورية (ل.س)</p>
+                        <p><i class="fas fa-shield-alt"></i> بياناتك محمية بنظام تشفير متقدم</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>© 2024 Data OS. جميع الحقوق محفوظة. | تصميم وتطوير: فريق Data OS</p>
+                <p style="margin-top: 10px; font-size: 12px;">
+                    <i class="fas fa-cloud"></i> البيانات مخزنة على JSONbin.io السحابية | 
+                    <i class="fas fa-lock"></i> نظام آمن ومشفّر | 
+                    <i class="fas fa-mobile-alt"></i> تصميم متجاوب لجميع الأجهزة
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 🔧 إعدادات JSONbin.io
+        let JSONBIN_API_KEY = '';
+        let JSONBIN_BIN_ID = '';
+        let JSONBIN_URL = '';
+        
+        // بيانات التطبيق
+        let currentUser = null;
+        let cart = [];
+        let invoices = [];
+        let services = [];
+        let games = [];
+        let programs = [];
+        
+        // إشعارات مؤقتة
+        let notifications = [];
+        
+        // بيانات أولية
+        const defaultServices = [
+            { id: 1, name: "خدمة الباقة الذهبية", description: "باقة شهرية لتحسين أداء اللعبة مع دعم فني متكامل", price: 15000 },
+            { id: 2, name: "خدمة الدعم الفني", description: "دعم فني على مدار الساعة لحل مشاكل الألعاب والبرامج", price: 5000 },
+            { id: 3, name: "خدمة رفع المستوى", description: "مساعدة احترافية في رفع مستوى الحساب في الألعاب", price: 25000 },
+            { id: 4, name: "خدمة الحماية المتقدمة", description: "حماية كاملة للحساب من السرقة والاختراق", price: 10000 }
+        ];
+        
+        const defaultGames = [
+            { id: 1, name: "فورتنايت كاملة", description: "داتا كاملة للعبة فورتنايت مع جميع الإضافات والاسكنات", price: 12000 },
+            { id: 2, name: "ببجي موبايل الاحترافية", description: "داتا اللعبة مع جميع السيارات والأسلحة النادرة", price: 8000 },
+            { id: 3, name: "فري فاير الذهبية", description: "داتا فري فاير مع الشخصيات والأسلحة النادرة والاسكنات", price: 7000 },
+            { id: 4, name: "كلاش أوف كلانس الكاملة", description: "داتا اللعبة مع جميع القلاع والتحديثات الجديدة", price: 6000 }
+        ];
+        
+        const defaultPrograms = [
+            { id: 1, name: "برنامج التصميم الاحترافي", description: "برنامج متكامل للتصميم الجرافيكي والفيديو والمونتاج", price: 35000 },
+            { id: 2, name: "حزمة الأوفيس الكاملة", description: "حزمة برامج مكتبية متكاملة مع التفعيل الدائم", price: 20000 },
+            { id: 3, name: "برنامج مونتاج الفيديو المتقدم", description: "برنامج احترافي لمونتاج وتحرير الفيديو بجودة عالية", price: 28000 },
+            { id: 4, name: "برنامج الحماية الشامل", description: "برنامج حماية متكامل من الفيروسات والتهديدات الإلكترونية", price: 15000 }
+        ];
+        
+        // تحميل الإعدادات من التخزين المحلي
+        function loadSettings() {
+            const savedApiKey = localStorage.getItem('dataos_jsonbin_apikey');
+            const savedBinId = localStorage.getItem('dataos_jsonbin_binid');
+            
+            if (savedApiKey && savedBinId) {
+                JSONBIN_API_KEY = savedApiKey;
+                JSONBIN_BIN_ID = savedBinId;
+                JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+                
+                // تعبئة الحقول إذا كانت موجودة
+                const apiKeyInput = document.getElementById('jsonbin-api-key');
+                const binIdInput = document.getElementById('jsonbin-bin-id');
+                
+                if (apiKeyInput) apiKeyInput.value = savedApiKey;
+                if (binIdInput) binIdInput.value = savedBinId;
+                
+                return true;
+            }
+            return false;
+        }
+        
+        // تحميل البيانات من التخزين المحلي
+        function loadFromLocalStorage() {
+            try {
+                const savedServices = localStorage.getItem('dataOS_services');
+                const savedGames = localStorage.getItem('dataOS_games');
+                const savedPrograms = localStorage.getItem('dataOS_programs');
+                const savedCart = localStorage.getItem('dataOS_cart');
+                const savedInvoices = localStorage.getItem('dataOS_invoices');
+                const savedUser = localStorage.getItem('dataOS_user');
+                
+                if (savedServices) services = JSON.parse(savedServices);
+                else services = [...defaultServices];
+                
+                if (savedGames) games = JSON.parse(savedGames);
+                else games = [...defaultGames];
+                
+                if (savedPrograms) programs = JSON.parse(savedPrograms);
+                else programs = [...defaultPrograms];
+                
+                if (savedCart) cart = JSON.parse(savedCart);
+                if (savedInvoices) invoices = JSON.parse(savedInvoices);
+                if (savedUser) currentUser = JSON.parse(savedUser);
+                
+                updateUIForUser();
+                updateStats();
+                return true;
+            } catch (error) {
+                console.error('خطأ في تحميل البيانات:', error);
+                loadDefaultData();
+                return false;
+            }
+        }
+        
+        // تحميل البيانات الافتراضية
+        function loadDefaultData() {
+            services = [...defaultServices];
+            games = [...defaultGames];
+            programs = [...defaultPrograms];
+            cart = [];
+            invoices = [];
+        }
+        
+        // حفظ البيانات في التخزين المحلي
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem('dataOS_services', JSON.stringify(services));
+                localStorage.setItem('dataOS_games', JSON.stringify(games));
+                localStorage.setItem('dataOS_programs', JSON.stringify(programs));
+                localStorage.setItem('dataOS_cart', JSON.stringify(cart));
+                localStorage.setItem('dataOS_invoices', JSON.stringify(invoices));
+                localStorage.setItem('dataOS_user', JSON.stringify(currentUser));
+                localStorage.setItem('dataOS_last_save', new Date().toISOString());
+                return true;
+            } catch (error) {
+                console.error('خطأ في حفظ البيانات:', error);
+                showNotification('error', 'خطأ في حفظ البيانات المحلية');
+                return false;
+            }
+        }
+        
+        // عرض إشعار
+        function showNotification(type, message, duration = 3000) {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            notifications.push(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'fadeOut 0.5s ease-out forwards';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 500);
+                }
+            }, duration);
+        }
+        
+        // عرض رسالة حالة JSONbin
+        function showJSONbinStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('jsonbin-status');
+            if (statusDiv) {
+                statusDiv.textContent = message;
+                statusDiv.className = `status-message status-${type}`;
+                
+                if (type === 'success') {
+                    showNotification('success', message);
+                } else if (type === 'error') {
+                    showNotification('error', message);
+                }
+                
+                // إخفاء الرسالة بعد 5 ثواني
+                if (type !== 'info') {
+                    setTimeout(() => {
+                        statusDiv.style.display = 'none';
+                    }, 5000);
+                }
+            }
+        }
+        
+        // اختبار الاتصال بـ JSONbin
+        async function testJSONbinConnection() {
+            if (!JSONBIN_API_KEY || !JSONBIN_BIN_ID) {
+                showJSONbinStatus('الرجاء إدخال وحفظ الإعدادات أولاً', 'error');
+                return;
+            }
+            
+            showJSONbinStatus('جاري اختبار الاتصال...', 'info');
+            
+            try {
+                const response = await fetch(JSONBIN_URL, {
+                    headers: {
+                        'X-Master-Key': JSONBIN_API_KEY
+                    }
+                });
+                
+                if (response.ok) {
+                    showJSONbinStatus('✅ الاتصال ناجح! يمكنك الآن استخدام المزامنة', 'success');
+                } else {
+                    throw new Error(`خطأ: ${response.status}`);
+                }
+            } catch (error) {
+                showJSONbinStatus('❌ فشل الاتصال. تحقق من API Key و Bin ID', 'error');
+            }
+        }
+        
+        // تحميل البيانات من JSONbin
+        async function loadFromJSONbin() {
+            if (!JSONBIN_API_KEY || !JSONBIN_BIN_ID) {
+                showJSONbinStatus('الرجاء إدخال وحفظ الإعدادات أولاً', 'error');
+                return false;
+            }
+            
+            showJSONbinStatus('جاري تحميل البيانات من السحابة...', 'info');
+            
+            try {
+                const response = await fetch(JSONBIN_URL, {
+                    headers: {
+                        'X-Master-Key': JSONBIN_API_KEY
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const appData = data.record;
+                    
+                    // تحديث البيانات المحلية
+                    services = appData.services || services;
+                    games = appData.games || games;
+                    programs = appData.programs || programs;
+                    invoices = appData.invoices || invoices;
+                    
+                    // تحديث العرض
+                    renderServices();
+                    renderGames();
+                    renderPrograms();
+                    updateCartDisplay();
+                    updateStats();
+                    
+                    // حفظ محلياً
+                    saveToLocalStorage();
+                    
+                    showJSONbinStatus('✅ تم تحميل البيانات بنجاح من السحابة', 'success');
+                    return true;
+                } else {
+                    throw new Error(`خطأ: ${response.status}`);
+                }
+            } catch (error) {
+                showJSONbinStatus('❌ فشل تحميل البيانات من السحابة', 'error');
+                return false;
+            }
+        }
+        
+        // حفظ البيانات إلى JSONbin
+        async function saveToJSONbin() {
+            if (!JSONBIN_API_KEY || !JSONBIN_BIN_ID) {
+                showJSONbinStatus('الرجاء إدخال وحفظ الإعدادات أولاً', 'error');
+                return false;
+            }
+            
+            showJSONbinStatus('جاري حفظ البيانات في السحابة...', 'info');
+            
+            const appData = {
+                services,
+                games,
+                programs,
+                invoices,
+                lastUpdated: new Date().toISOString(),
+                stats: {
+                    totalServices: services.length,
+                    totalGames: games.length,
+                    totalPrograms: programs.length,
+                    totalInvoices: invoices.length,
+                    totalSales: invoices.reduce((sum, inv) => sum + (inv.total || 0), 0)
+                }
+            };
+            
+            try {
+                const response = await fetch(JSONBIN_URL, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': JSONBIN_API_KEY,
+                        'X-Bin-Versioning': 'false'
+                    },
+                    body: JSON.stringify(appData)
+                });
+                
+                if (response.ok) {
+                    showJSONbinStatus('✅ تم حفظ البيانات بنجاح في السحابة', 'success');
+                    return true;
+                } else {
+                    throw new Error(`خطأ: ${response.status}`);
+                }
+            } catch (error) {
+                showJSONbinStatus('❌ فشل حفظ البيانات في السحابة', 'error');
+                return false;
+            }
+        }
+        
+        // حفظ إعدادات JSONbin
+        function saveJSONbinSettings() {
+            const apiKeyInput = document.getElementById('jsonbin-api-key');
+            const binIdInput = document.getElementById('jsonbin-bin-id');
+            
+            if (!apiKeyInput || !binIdInput) return false;
+            
+            const apiKey = apiKeyInput.value.trim();
+            const binId = binIdInput.value.trim();
+            
+            if (!apiKey) {
+                showJSONbinStatus('الرجاء إدخال Master API Key', 'error');
+                return false;
+            }
+            
+            if (!binId) {
+                showJSONbinStatus('الرجاء إدخال Bin ID', 'error');
+                return false;
+            }
+            
+            JSONBIN_API_KEY = apiKey;
+            JSONBIN_BIN_ID = binId;
+            JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+            
+            localStorage.setItem('dataos_jsonbin_apikey', apiKey);
+            localStorage.setItem('dataos_jsonbin_binid', binId);
+            
+            showJSONbinStatus('✅ تم حفظ الإعدادات بنجاح', 'success');
+            return true;
+        }
+        
+        // تصدير البيانات
+        function exportData() {
+            const appData = {
+                services,
+                games,
+                programs,
+                invoices,
+                cart,
+                exportDate: new Date().toISOString(),
+                version: '1.0.0'
+            };
+            
+            const dataStr = JSON.stringify(appData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `dataos-backup-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('success', 'تم تصدير البيانات بنجاح');
+        }
+        
+        // استيراد البيانات
+        function importData() {
+            document.getElementById('import-file').click();
+        }
+        
+        // معالجة ملف الاستيراد
+        function handleImportFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    // التحقق من صحة البيانات
+                    if (!importedData.services || !importedData.games || !importedData.programs) {
+                        throw new Error('تنسيق الملف غير صحيح');
+                    }
+                    
+                    // تحديث البيانات
+                    services = importedData.services;
+                    games = importedData.games;
+                    programs = importedData.programs;
+                    invoices = importedData.invoices || [];
+                    cart = importedData.cart || [];
+                    
+                    // تحديث العرض
+                    renderServices();
+                    renderGames();
+                    renderPrograms();
+                    updateCartDisplay();
+                    updateStats();
+                    
+                    // حفظ محلياً
+                    saveToLocalStorage();
+                    
+                    showNotification('success', 'تم استيراد البيانات بنجاح');
+                    
+                    // إعادة تعيين حقل الملف
+                    event.target.value = '';
+                    
+                } catch (error) {
+                    showNotification('error', 'خطأ في تنسيق الملف');
+                    event.target.value = '';
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        // حذف جميع البيانات
+        function clearAllData() {
+            if (!confirm('⚠️ هل أنت متأكد من حذف جميع البيانات؟ هذا الإجراء لا يمكن التراجع عنه!')) {
+                return;
+            }
+            
+            localStorage.clear();
+            loadDefaultData();
+            renderServices();
+            renderGames();
+            renderPrograms();
+            updateCartDisplay();
+            updateStats();
+            
+            showNotification('success', 'تم حذف جميع البيانات وإعادة التعيين');
+        }
+        
+        // عرض الخدمات
+        function renderServices() {
+            const container = document.getElementById('services-container');
+            const adminContainer = document.getElementById('admin-services-container');
+            
+            let servicesHTML = '';
+            let adminServicesHTML = '';
+            
+            services.forEach(service => {
+                const itemInCart = cart.find(c => c.id === service.id && c.type === 'service');
+                const quantity = itemInCart ? itemInCart.quantity : 0;
+                
+                servicesHTML += `
+                    <div class="item-card" data-id="${service.id}" data-type="service">
+                        <div class="item-header service-header">
+                            <h3>${service.name}</h3>
+                        </div>
+                        <div class="item-body">
+                            <p class="item-description">${service.description}</p>
+                            <div class="item-price service-price">${service.price.toLocaleString()} ل.س</div>
+                            <div class="item-controls">
+                                <div class="quantity-control">
+                                    <button class="quantity-btn minus-btn" data-id="${service.id}" data-type="service">-</button>
+                                    <input type="number" class="quantity-input" id="service-qty-${service.id}" value="${quantity}" min="0" readonly>
+                                    <button class="quantity-btn plus-btn" data-id="${service.id}" data-type="service">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                adminServicesHTML += `
+                    <div class="item-card" style="margin-bottom: 20px; border-left: 6px solid var(--secondary);">
+                        <div class="item-body">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                                <div>
+                                    <h4 style="margin-bottom: 8px; color: var(--secondary);">${service.name}</h4>
+                                    <p style="color: var(--gray); font-size: 15px; margin-bottom: 8px; max-width: 500px;">${service.description}</p>
+                                    <div style="font-weight: 800; color: var(--secondary); font-size: 20px;">${service.price.toLocaleString()} ل.س</div>
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn btn-secondary btn-small" onclick="editService(${service.id})">
+                                        <i class="fas fa-edit"></i> تعديل
+                                    </button>
+                                    <button class="btn btn-primary btn-small" onclick="deleteService(${service.id})">
+                                        <i class="fas fa-trash"></i> حذف
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            if (container) container.innerHTML = servicesHTML || '<p style="text-align: center; color: var(--gray); padding: 40px;">لا توجد خدمات متاحة حالياً</p>';
+            if (adminContainer) adminContainer.innerHTML = adminServicesHTML || '<p style="text-align: center; color: var(--gray); padding: 20px;">لا توجد خدمات مسجلة</p>';
+            
+            // إضافة مستمعي الأحداث للأزرار
+            attachQuantityListeners();
+        }
+        
+        // عرض الألعاب
+        function renderGames() {
+            const container = document.getElementById('games-container');
+            const adminContainer = document.getElementById('admin-games-container');
+            
+            let gamesHTML = '';
+            let adminGamesHTML = '';
+            
+            games.forEach(game => {
+                const itemInCart = cart.find(c => c.id === game.id && c.type === 'game');
+                const quantity = itemInCart ? itemInCart.quantity : 0;
+                
+                gamesHTML += `
+                    <div class="item-card" data-id="${game.id}" data-type="game">
+                        <div class="item-header game-header">
+                            <h3>${game.name}</h3>
+                        </div>
+                        <div class="item-body">
+                            <p class="item-description">${game.description}</p>
+                            <div class="item-price game-price">${game.price.toLocaleString()} ل.س</div>
+                            <div class="item-controls">
+                                <div class="quantity-control">
+                                    <button class="quantity-btn minus-btn" data-id="${game.id}" data-type="game">-</button>
+                                    <input type="number" class="quantity-input" id="game-qty-${game.id}" value="${quantity}" min="0" readonly>
+                                    <button class="quantity-btn plus-btn" data-id="${game.id}" data-type="game">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                adminGamesHTML += `
+                    <div class="item-card" style="margin-bottom: 20px; border-left: 6px solid var(--success);">
+                        <div class="item-body">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                                <div>
+                                    <h4 style="margin-bottom: 8px; color: var(--success);">${game.name}</h4>
+                                    <p style="color: var(--gray); font-size: 15px; margin-bottom: 8px; max-width: 500px;">${game.description}</p>
+                                    <div style="font-weight: 800; color: var(--success); font-size: 20px;">${game.price.toLocaleString()} ل.س</div>
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn btn-secondary btn-small" onclick="editGame(${game.id})">
+                                        <i class="fas fa-edit"></i> تعديل
+                                    </button>
+                                    <button class="btn btn-primary btn-small" onclick="deleteGame(${game.id})">
+                                        <i class="fas fa-trash"></i> حذف
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            if (container) container.innerHTML = gamesHTML || '<p style="text-align: center; color: var(--gray); padding: 40px;">لا توجد ألعاب متاحة حالياً</p>';
+            if (adminContainer) adminContainer.innerHTML = adminGamesHTML || '<p style="text-align: center; color: var(--gray); padding: 20px;">لا توجد ألعاب مسجلة</p>';
+            
+            attachQuantityListeners();
+        }
+        
+        // عرض البرامج
+        function renderPrograms() {
+            const container = document.getElementById('programs-container');
+            const adminContainer = document.getElementById('admin-programs-container');
+            
+            let programsHTML = '';
+            let adminProgramsHTML = '';
+            
+            programs.forEach(program => {
+                const itemInCart = cart.find(c => c.id === program.id && c.type === 'program');
+                const quantity = itemInCart ? itemInCart.quantity : 0;
+                
+                programsHTML += `
+                    <div class="item-card" data-id="${program.id}" data-type="program">
+                        <div class="item-header program-header">
+                            <h3>${program.name}</h3>
+                        </div>
+                        <div class="item-body">
+                            <p class="item-description">${program.description}</p>
+                            <div class="item-price program-price">${program.price.toLocaleString()} ل.س</div>
+                            <div class="item-controls">
+                                <div class="quantity-control">
+                                    <button class="quantity-btn minus-btn" data-id="${program.id}" data-type="program">-</button>
+                                    <input type="number" class="quantity-input" id="program-qty-${program.id}" value="${quantity}" min="0" readonly>
+                                    <button class="quantity-btn plus-btn" data-id="${program.id}" data-type="program">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                adminProgramsHTML += `
+                    <div class="item-card" style="margin-bottom: 20px; border-left: 6px solid var(--purple);">
+                        <div class="item-body">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                                <div>
+                                    <h4 style="margin-bottom: 8px; color: var(--purple);">${program.name}</h4>
+                                    <p style="color: var(--gray); font-size: 15px; margin-bottom: 8px; max-width: 500px;">${program.description}</p>
+                                    <div style="font-weight: 800; color: var(--purple); font-size: 20px;">${program.price.toLocaleString()} ل.س</div>
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn btn-secondary btn-small" onclick="editProgram(${program.id})">
+                                        <i class="fas fa-edit"></i> تعديل
+                                    </button>
+                                    <button class="btn btn-primary btn-small" onclick="deleteProgram(${program.id})">
+                                        <i class="fas fa-trash"></i> حذف
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            if (container) container.innerHTML = programsHTML || '<p style="text-align: center; color: var(--gray); padding: 40px;">لا توجد برامج متاحة حالياً</p>';
+            if (adminContainer) adminContainer.innerHTML = adminProgramsHTML || '<p style="text-align: center; color: var(--gray); padding: 20px;">لا توجد برامج مسجلة</p>';
+            
+            attachQuantityListeners();
+        }
+        
+        // إضافة مستمعي الأحداث للكميات
+        function attachQuantityListeners() {
+            document.querySelectorAll('.plus-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const type = this.getAttribute('data-type');
+                    addToCart(id, type);
+                });
+            });
+            
+            document.querySelectorAll('.minus-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const type = this.getAttribute('data-type');
+                    removeFromCart(id, type);
+                });
+            });
+        }
+        
+        // إضافة عنصر إلى السلة
+        function addToCart(id, type) {
+            let item;
+            
+            if (type === 'service') {
+                item = services.find(s => s.id === id);
+            } else if (type === 'game') {
+                item = games.find(g => g.id === id);
+            } else if (type === 'program') {
+                item = programs.find(p => p.id === id);
+            }
+            
+            if (!item) return;
+            
+            const existingItem = cart.find(c => c.id === id && c.type === type);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: item.id,
+                    name: item.name,
+                    type: type,
+                    price: item.price,
+                    quantity: 1
+                });
+            }
+            
+            const inputId = `${type}-qty-${id}`;
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.value = cart.find(c => c.id === id && c.type === type)?.quantity || 0;
+                input.classList.add('shake');
+                setTimeout(() => input.classList.remove('shake'), 500);
+            }
+            
+            updateCartDisplay();
+            saveToLocalStorage();
+            showNotification('success', `تم إضافة ${item.name} إلى السلة`);
+        }
+        
+        // إزالة عنصر من السلة
+        function removeFromCart(id, type) {
+            const itemIndex = cart.findIndex(c => c.id === id && c.type === type);
+            
+            if (itemIndex !== -1) {
+                if (cart[itemIndex].quantity > 1) {
+                    cart[itemIndex].quantity -= 1;
+                } else {
+                    const itemName = cart[itemIndex].name;
+                    cart.splice(itemIndex, 1);
+                    showNotification('info', `تم إزالة ${itemName} من السلة`);
+                }
+                
+                const inputId = `${type}-qty-${id}`;
+                const input = document.getElementById(inputId);
+                if (input) {
+                    const itemInCart = cart.find(c => c.id === id && c.type === type);
+                    input.value = itemInCart ? itemInCart.quantity : 0;
+                }
+                
+                updateCartDisplay();
+                saveToLocalStorage();
+            }
+        }
+        
+        // تحديث عرض السلة
+        function updateCartDisplay() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const totalAmountElement = document.getElementById('total-amount');
+            
+            if (!cartItemsContainer || !totalAmountElement) return;
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray);">
+                        <i class="fas fa-shopping-cart" style="font-size: 60px; margin-bottom: 20px; opacity: 0.3;"></i>
+                        <p style="font-size: 18px;">السلة فارغة</p>
+                        <p style="margin-top: 10px;">قم بإضافة خدمات أو ألعاب أو برامج</p>
+                    </div>
+                `;
+                totalAmountElement.textContent = '0 ل.س';
+                return;
+            }
+            
+            let cartHTML = '';
+            let total = 0;
+            
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                let typeText = '';
+                let itemClass = '';
+                let icon = '';
+                
+                if (item.type === 'service') {
+                    typeText = 'خدمة';
+                    itemClass = 'service-item';
+                    icon = '<i class="fas fa-cogs"></i>';
+                } else if (item.type === 'game') {
+                    typeText = 'لعبة';
+                    itemClass = 'game-item';
+                    icon = '<i class="fas fa-gamepad"></i>';
+                } else if (item.type === 'program') {
+                    typeText = 'برنامج';
+                    itemClass = 'program-item';
+                    icon = '<i class="fas fa-laptop-code"></i>';
+                }
+                
+                cartHTML += `
+                    <div class="cart-item">
+                        <div class="cart-item-name ${itemClass}">
+                            ${icon} ${item.name} <small style="color: var(--gray);">(${typeText})</small>
+                            <span style="color: var(--primary); margin-right: 10px;">× ${item.quantity}</span>
+                        </div>
+                        <div class="cart-item-price ${itemClass}">${itemTotal.toLocaleString()} ل.س</div>
+                    </div>
+                `;
+            });
+            
+            cartItemsContainer.innerHTML = cartHTML;
+            totalAmountElement.textContent = `${total.toLocaleString()} ل.س`;
+        }
+        
+        // تحديث الإحصائيات
+        function updateStats() {
+            // الإحصائيات الرئيسية
+            document.getElementById('stats-services').textContent = services.length;
+            document.getElementById('stats-games').textContent = games.length;
+            document.getElementById('stats-programs').textContent = programs.length;
+            document.getElementById('stats-invoices').textContent = invoices.length;
+            
+            // الإحصائيات الجانبية
+            document.getElementById('sidebar-services-count').textContent = services.length;
+            document.getElementById('sidebar-games-count').textContent = games.length;
+            document.getElementById('sidebar-programs-count').textContent = programs.length;
+            document.getElementById('sidebar-invoices-count').textContent = invoices.length;
+            
+            // إحصائيات المسؤول
+            const totalInvoices = document.getElementById('total-invoices');
+            const totalSales = document.getElementById('total-sales');
+            const avgInvoice = document.getElementById('avg-invoice');
+            const todaySales = document.getElementById('today-sales');
+            
+            if (totalInvoices && totalSales && avgInvoice && todaySales) {
+                const total = invoices.length;
+                const sales = invoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
+                const avg = total > 0 ? Math.round(sales / total) : 0;
+                const today = new Date().toLocaleDateString('ar-SA');
+                const todayTotal = invoices
+                    .filter(inv => inv.date === today)
+                    .reduce((sum, inv) => sum + (inv.total || 0), 0);
+                
+                totalInvoices.textContent = total;
+                totalSales.textContent = sales.toLocaleString() + ' ل.س';
+                avgInvoice.textContent = avg.toLocaleString() + ' ل.س';
+                todaySales.textContent = todayTotal.toLocaleString() + ' ل.س';
+            }
+        }
+        
+        // إنشاء فاتورة
+        function generateInvoice() {
+            if (cart.length === 0) {
+                showNotification('error', 'السلة فارغة. الرجاء إضافة عناصر قبل إنشاء الفاتورة.');
+                return null;
+            }
+            
+            const invoiceId = invoices.length > 0 ? Math.max(...invoices.map(i => i.id)) + 1 : 1;
+            const invoiceDate = new Date().toLocaleDateString('ar-SA');
+            const invoiceTime = new Date().toLocaleTimeString('ar-SA');
+            let total = 0;
+            
+            let itemsHTML = '';
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                let typeText = '';
+                if (item.type === 'service') {
+                    typeText = 'خدمة';
+                } else if (item.type === 'game') {
+                    typeText = 'لعبة';
+                } else if (item.type === 'program') {
+                    typeText = 'برنامج';
+                }
+                
+                itemsHTML += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${typeText}</td>
+                        <td>${item.quantity}</td>
+                        <td>${item.price.toLocaleString()} ل.س</td>
+                        <td>${itemTotal.toLocaleString()} ل.س</td>
+                    </tr>
+                `;
+            });
+            
+            // حفظ الفاتورة
+            const invoice = {
+                id: invoiceId,
+                date: invoiceDate,
+                time: invoiceTime,
+                items: [...cart],
+                total: total,
+                user: currentUser ? currentUser.username : 'زائر',
+                userId: currentUser ? currentUser.id : null,
+                timestamp: new Date().toISOString()
+            };
+            
+            invoices.push(invoice);
+            
+            // إنشاء محتوى الفاتورة
+            const invoiceContent = document.getElementById('invoice-content');
+            invoiceContent.innerHTML = `
+                <div class="invoice-header">
+                    <div class="invoice-logo">Data <span>OS</span></div>
+                    <p>نظام خدمات الألعاب الإلكترونية وداتا الألعاب والبرامج الحاسوبية</p>
+                    <p style="margin-top: 10px; color: var(--gray); font-size: 14px;">فاتورة مبيعات رقم ${invoiceId}</p>
+                </div>
+                
+                <div class="invoice-details">
+                    <div>
+                        <p><strong><i class="fas fa-hashtag"></i> رقم الفاتورة:</strong> ${invoiceId}</p>
+                        <p><strong><i class="fas fa-calendar"></i> تاريخ الفاتورة:</strong> ${invoiceDate}</p>
+                        <p><strong><i class="fas fa-clock"></i> وقت الفاتورة:</strong> ${invoiceTime}</p>
+                    </div>
+                    <div>
+                        <p><strong><i class="fas fa-user"></i> اسم العميل:</strong> ${currentUser ? currentUser.username : 'زائر'}</p>
+                        <p><strong><i class="fas fa-money-bill-wave"></i> طريقة الدفع:</strong> نقدًا (كاش)</p>
+                        <p><strong><i class="fas fa-file-invoice-dollar"></i> حالة الفاتورة:</strong> <span style="color: var(--success);">مدفوعة</span></p>
+                    </div>
+                </div>
+                
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-box"></i> اسم العنصر</th>
+                            <th><i class="fas fa-tag"></i> النوع</th>
+                            <th><i class="fas fa-hashtag"></i> الكمية</th>
+                            <th><i class="fas fa-money-bill"></i> سعر الوحدة</th>
+                            <th><i class="fas fa-calculator"></i> الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itemsHTML}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4" style="text-align: left; font-size: 20px;"><strong>المجموع الكلي:</strong></td>
+                            <td style="font-size: 24px; color: var(--primary);">${total.toLocaleString()} ل.س</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                
+                <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 2px solid #eee; color: var(--gray);">
+                    <p><i class="fas fa-thumbs-up"></i> شكرًا لاختياركم Data OS</p>
+                    <p><i class="fas fa-money-bill-wave"></i> طريقة الدفع: نقدًا (كاش) فقط</p>
+                    <p style="margin-top: 20px; font-size: 12px;">فاتورة صادرة من نظام Data OS الإلكتروني | للاستفسار: 0999999999</p>
+                </div>
+            `;
+            
+            // تفريغ السلة
+            cart = [];
+            updateCartDisplay();
+            
+            // تحديث العداد في واجهة الخدمات والألعاب والبرامج
+            services.forEach(service => {
+                const input = document.getElementById(`service-qty-${service.id}`);
+                if (input) input.value = 0;
+            });
+            
+            games.forEach(game => {
+                const input = document.getElementById(`game-qty-${game.id}`);
+                if (input) input.value = 0;
+            });
+            
+            programs.forEach(program => {
+                const input = document.getElementById(`program-qty-${program.id}`);
+                if (input) input.value = 0;
+            });
+            
+            // حفظ البيانات
+            saveToLocalStorage();
+            updateStats();
+            
+            // الانتقال إلى صفحة الفاتورة
+            showPage('invoice-page');
+            
+            showNotification('success', `تم إنشاء الفاتورة رقم ${invoiceId} بنجاح`);
+            return invoice;
+        }
+        
+        // إنشاء فاتورة PDF
+        function generateInvoicePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // إعداد المستند
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(20);
+            doc.setTextColor(42, 59, 143);
+            doc.text('فاتورة شراء - Data OS', 105, 20, null, null, 'center');
+            
+            doc.setFontSize(12);
+            doc.setTextColor(100, 100, 100);
+            doc.text('نظام خدمات الألعاب الإلكترونية', 105, 30, null, null, 'center');
+            
+            // معلومات الفاتورة
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`رقم الفاتورة: ${invoices.length}`, 20, 50);
+            doc.text(`التاريخ: ${new Date().toLocaleDateString('ar-SA')}`, 20, 57);
+            doc.text(`العميل: ${currentUser?.username || 'زائر'}`, 20, 64);
+            
+            // جدول العناصر
+            let yPosition = 80;
+            doc.setFillColor(42, 59, 143);
+            doc.setTextColor(255, 255, 255);
+            doc.rect(20, yPosition - 5, 170, 8, 'F');
+            
+            doc.text('العنصر', 30, yPosition);
+            doc.text('الكمية', 100, yPosition);
+            doc.text('السعر', 130, yPosition);
+            doc.text('الإجمالي', 170, yPosition);
+            
+            yPosition += 10;
+            doc.setTextColor(0, 0, 0);
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                doc.text(item.name.substring(0, 30), 25, yPosition);
+                doc.text(item.quantity.toString(), 100, yPosition);
+                doc.text(item.price.toLocaleString() + ' ل.س', 130, yPosition);
+                doc.text(itemTotal.toLocaleString() + ' ل.س', 170, yPosition);
+                yPosition += 8;
+            });
+            
+            // المجموع
+            yPosition += 10;
+            doc.setFontSize(12);
+            doc.setTextColor(42, 59, 143);
+            doc.text('المجموع الكلي:', 130, yPosition);
+            doc.text(total.toLocaleString() + ' ل.س', 170, yPosition);
+            
+            // تذييل
+            yPosition += 20;
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text('شكرًا لاختياركم Data OS', 105, yPosition, null, null, 'center');
+            doc.text('طريقة الدفع: نقدًا (كاش) فقط', 105, yPosition + 7, null, null, 'center');
+            
+            // حفظ المستند
+            doc.save(`فاتورة-DataOS-${new Date().getTime()}.pdf`);
+            showNotification('success', 'تم تحميل الفاتورة كملف PDF');
+        }
+        
+        // عرض صفحة معينة
+        function showPage(pageId) {
+            // إخفاء جميع الصفحات
+            document.querySelectorAll('main > section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // إظهار الصفحة المطلوبة
+            const page = document.getElementById(pageId);
+            if (page) {
+                page.classList.remove('hidden');
+                page.style.animation = 'fadeIn 0.5s ease-out';
+            }
+            
+            // تحديث التنقل النشط
+            updateActiveNav(pageId);
+        }
+        
+        // تحديث التنقل النشط
+        function updateActiveNav(pageId) {
+            const navLinks = document.querySelectorAll('nav a');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            let activeLinkId = '';
+            switch(pageId) {
+                case 'home-page':
+                    activeLinkId = 'home-link';
+                    break;
+                case 'invoice-page':
+                    activeLinkId = 'invoice-link';
+                    break;
+                case 'admin-page':
+                    activeLinkId = 'admin-link';
+                    break;
+            }
+            
+            if (activeLinkId) {
+                const activeLink = document.getElementById(activeLinkId);
+                if (activeLink) activeLink.classList.add('active');
+            }
+        }
+        
+        // تحديث واجهة المستخدم بناءً على نوع المستخدم
+        function updateUIForUser() {
+            const adminLink = document.getElementById('admin-link');
+            const dataLink = document.getElementById('data-link');
+            const loginBtn = document.getElementById('login-btn');
+            const loginText = document.getElementById('login-text');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            
+            if (currentUser) {
+                // تغيير زر تسجيل الدخول
+                loginText.textContent = `تسجيل خروج (${currentUser.username})`;
+                loginBtn.classList.remove('btn-secondary');
+                loginBtn.classList.add('btn-primary');
+                
+                // إظهار أو إخفاء رابط المسؤول
+                if (currentUser.type === 'admin') {
+                    adminLink.classList.remove('hidden');
+                    dataLink.classList.remove('hidden');
+                    sidebarToggle.classList.remove('hidden');
+                } else {
+                    adminLink.classList.add('hidden');
+                    dataLink.classList.add('hidden');
+                    sidebarToggle.classList.add('hidden');
+                }
+                
+                // تمكين زر إتمام الطلب
+                checkoutBtn.disabled = false;
+                checkoutBtn.classList.add('pulse');
+            } else {
+                // إعادة زر تسجيل الدخول إلى حالته الأصلية
+                loginText.textContent = 'تسجيل دخول';
+                loginBtn.classList.remove('btn-primary');
+                loginBtn.classList.add('btn-secondary');
+                
+                // إخفاء رابط المسؤول
+                adminLink.classList.add('hidden');
+                dataLink.classList.add('hidden');
+                sidebarToggle.classList.add('hidden');
+                
+                // تعطيل زر إتمام الطلب
+                checkoutBtn.disabled = true;
+                checkoutBtn.classList.remove('pulse');
+            }
+            
+            // تحديث إحصائيات المسؤول
+            if (currentUser && currentUser.type === 'admin') {
+                updateStats();
+                renderInvoices();
+            }
+        }
+        
+        // عرض الفواتير
+        function renderInvoices() {
+            const container = document.getElementById('invoices-list');
+            if (!container) return;
+            
+            if (invoices.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray); background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 15px;">
+                        <i class="fas fa-file-invoice" style="font-size: 60px; margin-bottom: 20px; opacity: 0.3;"></i>
+                        <p style="font-size: 18px;">لا توجد فواتير مسجلة حتى الآن</p>
+                        <p style="margin-top: 10px;">سيتم عرض الفواتير هنا بعد إنشائها</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let invoicesHTML = '';
+            
+            invoices.slice().reverse().forEach(invoice => {
+                invoicesHTML += `
+                    <div class="item-card" style="margin-bottom: 20px; border-left: 6px solid var(--warning);">
+                        <div class="item-body">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                                <div>
+                                    <h4 style="margin-bottom: 8px; color: var(--primary);">فاتورة #${invoice.id}</h4>
+                                    <p style="color: var(--gray); font-size: 15px; margin-bottom: 8px;">
+                                        <i class="fas fa-calendar"></i> ${invoice.date} | 
+                                        <i class="fas fa-clock"></i> ${invoice.time} | 
+                                        <i class="fas fa-user"></i> ${invoice.user}
+                                    </p>
+                                    <div style="font-weight: 800; color: var(--warning); font-size: 20px;">
+                                        ${invoice.total.toLocaleString()} ل.س
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn btn-info btn-small" onclick="viewInvoiceDetails(${invoice.id})">
+                                        <i class="fas fa-eye"></i> عرض
+                                    </button>
+                                    <button class="btn btn-warning btn-small" onclick="deleteInvoice(${invoice.id})">
+                                        <i class="fas fa-trash"></i> حذف
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = invoicesHTML;
+        }
+        
+        // عرض تفاصيل الفاتورة
+        function viewInvoiceDetails(invoiceId) {
+            const invoice = invoices.find(inv => inv.id === invoiceId);
+            if (!invoice) return;
+            
+            let itemsHTML = '';
+            invoice.items.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                let typeText = '';
+                if (item.type === 'service') {
+                    typeText = 'خدمة';
+                } else if (item.type === 'game') {
+                    typeText = 'لعبة';
+                } else if (item.type === 'program') {
+                    typeText = 'برنامج';
+                }
+                
+                itemsHTML += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${typeText}</td>
+                        <td>${item.quantity}</td>
+                        <td>${item.price.toLocaleString()} ل.س</td>
+                        <td>${itemTotal.toLocaleString()} ل.س</td>
+                    </tr>
+                `;
+            });
+            
+            const detailsHTML = `
+                <div class="invoice" style="margin-top: 20px;">
+                    <div class="invoice-header">
+                        <div class="invoice-logo">Data <span>OS</span></div>
+                        <p>تفاصيل الفاتورة #${invoice.id}</p>
+                    </div>
+                    
+                    <div class="invoice-details">
+                        <div>
+                            <p><strong>رقم الفاتورة:</strong> ${invoice.id}</p>
+                            <p><strong>التاريخ:</strong> ${invoice.date}</p>
+                            <p><strong>الوقت:</strong> ${invoice.time}</p>
+                        </div>
+                        <div>
+                            <p><strong>اسم العميل:</strong> ${invoice.user}</p>
+                            <p><strong>طريقة الدفع:</strong> نقدًا (كاش)</p>
+                            <p><strong>حالة الفاتورة:</strong> <span style="color: var(--success);">مدفوعة</span></p>
+                        </div>
+                    </div>
+                    
+                    <table class="invoice-table">
+                        <thead>
+                            <tr>
+                                <th>اسم العنصر</th>
+                                <th>النوع</th>
+                                <th>الكمية</th>
+                                <th>سعر الوحدة</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${itemsHTML}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" style="text-align: left;">المجموع الكلي:</td>
+                                <td>${invoice.total.toLocaleString()} ل.س</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            `;
+            
+            // استخدام Alertify.js لعرض التفاصيل
+            if (typeof alertify !== 'undefined') {
+                alertify.alert('تفاصيل الفاتورة', detailsHTML);
+            } else {
+                // Fallback إذا لم يكن Alertify متاحاً
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                    background: rgba(0,0,0,0.5); z-index: 2000; display: flex; 
+                    align-items: center; justify-content: center; padding: 20px;
+                `;
+                modal.innerHTML = `
+                    <div style="background: white; border-radius: 20px; padding: 30px; max-width: 800px; max-height: 90vh; overflow-y: auto;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 style="color: var(--primary);">تفاصيل الفاتورة #${invoice.id}</h3>
+                            <button onclick="this.parentElement.parentElement.parentElement.remove()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--gray);">&times;</button>
+                        </div>
+                        ${detailsHTML}
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+        }
+        
+        // حذف فاتورة
+        function deleteInvoice(invoiceId) {
+            if (!confirm('هل أنت متأكد من حذف هذه الفاتورة؟')) return;
+            
+            const initialLength = invoices.length;
+            invoices = invoices.filter(inv => inv.id !== invoiceId);
+            
+            if (invoices.length < initialLength) {
+                saveToLocalStorage();
+                updateStats();
+                renderInvoices();
+                showNotification('success', 'تم حذف الفاتورة بنجاح');
+            }
+        }
+        
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            // تحميل البيانات
+            loadFromLocalStorage();
+            loadSettings();
+            
+            // عرض البيانات
+            renderServices();
+            renderGames();
+            renderPrograms();
+            updateCartDisplay();
+            updateStats();
+            
+            // إعداد المستمعين
+            setupEventListeners();
+            
+            // عرض رسالة ترحيب
+            setTimeout(() => {
+                const lastVisit = localStorage.getItem('dataOS_last_visit');
+                const today = new Date().toLocaleDateString('ar-SA');
+                
+                if (!lastVisit || lastVisit !== today) {
+                    showNotification('info', 'مرحباً بك في Data OS! 👋');
+                    localStorage.setItem('dataOS_last_visit', today);
+                }
+            }, 1000);
+        });
+        
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // التنقل
+            document.getElementById('home-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+            });
+            
+            document.getElementById('services-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+                setTimeout(() => {
+                    document.getElementById('services-section').scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }, 100);
+            });
+            
+            document.getElementById('games-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+                setTimeout(() => {
+                    document.getElementById('games-section').scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }, 100);
+            });
+            
+            document.getElementById('programs-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+                setTimeout(() => {
+                    document.getElementById('programs-section').scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }, 100);
+            });
+            
+            document.getElementById('cart-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+                setTimeout(() => {
+                    document.getElementById('cart-section').scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }, 100);
+            });
+            
+            document.getElementById('invoice-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('invoice-page');
+            });
+            
+            document.getElementById('admin-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                if (currentUser?.type === 'admin') {
+                    showPage('admin-page');
+                } else {
+                    showNotification('error', 'يجب تسجيل الدخول كمسؤول للوصول إلى لوحة التحكم');
+                    showPage('login-page');
+                }
+            });
+            
+            document.getElementById('data-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                if (currentUser?.type === 'admin') {
+                    showPage('admin-page');
+                    setTimeout(() => {
+                        document.querySelector('[data-tab="data"]').click();
+                    }, 100);
+                }
+            });
+            
+            // الشريط الجانبي
+            document.getElementById('sidebar-toggle').addEventListener('click', function() {
+                document.getElementById('admin-sidebar').classList.toggle('active');
+            });
+            
+            // الشعار
+            document.getElementById('logo').addEventListener('click', function() {
+                showPage('home-page');
+            });
+            
+            // أزرار التحكم
+            document.getElementById('login-btn').addEventListener('click', function() {
+                if (currentUser) {
+                    if (confirm('هل تريد تسجيل الخروج؟')) {
+                        currentUser = null;
+                        updateUIForUser();
+                        saveToLocalStorage();
+                        showPage('home-page');
+                        showNotification('success', 'تم تسجيل الخروج بنجاح');
+                    }
+                } else {
+                    showPage('login-page');
+                }
+            });
+            
+            document.getElementById('checkout-btn').addEventListener('click', function() {
+                if (!currentUser) {
+                    showNotification('error', 'يجب تسجيل الدخول أولاً لإتمام الطلب');
+                    showPage('login-page');
+                    return;
+                }
+                
+                if (cart.length === 0) {
+                    showNotification('error', 'السلة فارغة. الرجاء إضافة عناصر قبل إتمام الطلب');
+                    return;
+                }
+                
+                generateInvoice();
+            });
+            
+            document.getElementById('generate-invoice').addEventListener('click', function() {
+                if (!currentUser) {
+                    showNotification('error', 'يجب تسجيل الدخول أولاً لإنشاء الفاتورة');
+                    showPage('login-page');
+                    return;
+                }
+                
+                generateInvoice();
+            });
+            
+            document.getElementById('clear-cart').addEventListener('click', function() {
+                if (cart.length === 0) {
+                    showNotification('info', 'السلة فارغة بالفعل');
+                    return;
+                }
+                
+                if (confirm('هل أنت متأكد من تفريغ السلة؟')) {
+                    cart = [];
+                    updateCartDisplay();
+                    
+                    // إعادة تعيين العدادات
+                    services.forEach(service => {
+                        const input = document.getElementById(`service-qty-${service.id}`);
+                        if (input) input.value = 0;
+                    });
+                    
+                    games.forEach(game => {
+                        const input = document.getElementById(`game-qty-${game.id}`);
+                        if (input) input.value = 0;
+                    });
+                    
+                    programs.forEach(program => {
+                        const input = document.getElementById(`program-qty-${program.id}`);
+                        if (input) input.value = 0;
+                    });
+                    
+                    saveToLocalStorage();
+                    showNotification('success', 'تم تفريغ السلة بنجاح');
+                }
+            });
+            
+            document.getElementById('back-to-home').addEventListener('click', function() {
+                showPage('home-page');
+            });
+            
+            document.getElementById('print-invoice').addEventListener('click', function() {
+                window.print();
+            });
+            
+            document.getElementById('download-invoice-pdf').addEventListener('click', function() {
+                generateInvoicePDF();
+            });
+            
+            // تسجيل الدخول
+            document.getElementById('login-submit').addEventListener('click', function() {
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+                const userType = document.getElementById('user-type').value;
+                
+                if (!username || !password) {
+                    showNotification('error', 'الرجاء إدخال اسم المستخدم وكلمة المرور');
+                    return;
+                }
+                
+                // بيانات الدخول التجريبية
+                let isValid = false;
+                
+                if (userType === 'admin') {
+                    if (username === 'admin' && password === 'admin123') {
+                        isValid = true;
+                    }
+                } else {
+                    if (username === 'user' && password === '1234') {
+                        isValid = true;
+                    }
+                }
+                
+                if (isValid) {
+                    currentUser = { 
+                        id: Date.now(),
+                        username: username, 
+                        type: userType,
+                        loginTime: new Date().toISOString()
+                    };
+                    
+                    updateUIForUser();
+                    saveToLocalStorage();
+                    
+                    showNotification('success', `مرحبًا بك ${username === 'admin' ? 'مسؤول النظام' : 'مستخدم عزيزي'}!`);
+                    
+                    if (userType === 'admin') {
+                        showPage('admin-page');
+                    } else {
+                        showPage('home-page');
+                    }
+                } else {
+                    showNotification('error', 'اسم المستخدم أو كلمة المرور غير صحيحة');
+                    document.getElementById('password').classList.add('shake');
+                    setTimeout(() => {
+                        document.getElementById('password').classList.remove('shake');
+                    }, 500);
+                }
+            });
+            
+            // لوحة التحكم - التبويبات
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    document.querySelectorAll('.admin-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // إضافة خدمة جديدة
+            document.getElementById('add-service-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('service-name').value.trim();
+                const description = document.getElementById('service-description').value.trim();
+                const price = parseInt(document.getElementById('service-price').value);
+                
+                if (!name || !description || isNaN(price) || price <= 0) {
+                    showNotification('error', 'الرجاء إدخال بيانات صحيحة');
+                    return;
+                }
+                
+                const newService = {
+                    id: services.length > 0 ? Math.max(...services.map(s => s.id)) + 1 : 1,
+                    name: name,
+                    description: description,
+                    price: price
+                };
+                
+                services.push(newService);
+                renderServices();
+                saveToLocalStorage();
+                updateStats();
+                
+                this.reset();
+                showNotification('success', 'تمت إضافة الخدمة بنجاح!');
+            });
+            
+            // إضافة لعبة جديدة
+            document.getElementById('add-game-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('game-name').value.trim();
+                const description = document.getElementById('game-description').value.trim();
+                const price = parseInt(document.getElementById('game-price').value);
+                
+                if (!name || !description || isNaN(price) || price <= 0) {
+                    showNotification('error', 'الرجاء إدخال بيانات صحيحة');
+                    return;
+                }
+                
+                const newGame = {
+                    id: games.length > 0 ? Math.max(...games.map(g => g.id)) + 1 : 1,
+                    name: name,
+                    description: description,
+                    price: price
+                };
+                
+                games.push(newGame);
+                renderGames();
+                saveToLocalStorage();
+                updateStats();
+                
+                this.reset();
+                showNotification('success', 'تمت إضافة اللعبة بنجاح!');
+            });
+            
+            // إضافة برنامج جديد
+            document.getElementById('add-program-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('program-name').value.trim();
+                const description = document.getElementById('program-description').value.trim();
+                const price = parseInt(document.getElementById('program-price').value);
+                
+                if (!name || !description || isNaN(price) || price <= 0) {
+                    showNotification('error', 'الرجاء إدخال بيانات صحيحة');
+                    return;
+                }
+                
+                const newProgram = {
+                    id: programs.length > 0 ? Math.max(...programs.map(p => p.id)) + 1 : 1,
+                    name: name,
+                    description: description,
+                    price: price
+                };
+                
+                programs.push(newProgram);
+                renderPrograms();
+                saveToLocalStorage();
+                updateStats();
+                
+                this.reset();
+                showNotification('success', 'تمت إضافة البرنامج بنجاح!');
+            });
+            
+            // إدارة البيانات السحابية
+            document.getElementById('save-jsonbin-settings')?.addEventListener('click', saveJSONbinSettings);
+            document.getElementById('test-jsonbin-connection')?.addEventListener('click', testJSONbinConnection);
+            document.getElementById('load-from-jsonbin')?.addEventListener('click', loadFromJSONbin);
+            document.getElementById('save-to-jsonbin')?.addEventListener('click', saveToJSONbin);
+            document.getElementById('export-data')?.addEventListener('click', exportData);
+            document.getElementById('import-data')?.addEventListener('click', importData);
+            document.getElementById('import-file')?.addEventListener('change', handleImportFile);
+            
+            // روابط الفوتر
+            document.getElementById('footer-home-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+            });
+            
+            document.getElementById('footer-services-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+                setTimeout(() => {
+                    document.getElementById('services-section').scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }, 100);
+            });
+            
+            document.getElementById('footer-games-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+                setTimeout(() => {
+                    document.getElementById('games-section').scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }, 100);
+            });
+            
+            document.getElementById('footer-programs-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+                setTimeout(() => {
+                    document.getElementById('programs-section').scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }, 100);
+            });
+            
+            document.getElementById('footer-cart-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home-page');
+                setTimeout(() => {
+                    document.getElementById('cart-section').scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }, 100);
+            });
+        }
+        
+        // وظائف المسؤول
+        window.editService = function(id) {
+            const service = services.find(s => s.id === id);
+            if (!service) return;
+            
+            const newName = prompt('أدخل الاسم الجديد للخدمة:', service.name);
+            if (newName === null) return;
+            
+            const newDescription = prompt('أدخل الوصف الجديد للخدمة:', service.description);
+            if (newDescription === null) return;
+            
+            const newPrice = prompt('أدخل السعر الجديد للخدمة (ل.س):', service.price);
+            if (newPrice === null) return;
+            
+            service.name = newName.trim();
+            service.description = newDescription.trim();
+            service.price = parseInt(newPrice) || service.price;
+            
+            renderServices();
+            saveToLocalStorage();
+            showNotification('success', 'تم تعديل الخدمة بنجاح!');
+        };
+        
+        window.deleteService = function(id) {
+            if (!confirm('هل أنت متأكد من حذف هذه الخدمة؟')) return;
+            
+            services = services.filter(s => s.id !== id);
+            renderServices();
+            saveToLocalStorage();
+            updateStats();
+            showNotification('success', 'تم حذف الخدمة بنجاح!');
+        };
+        
+        window.editGame = function(id) {
+            const game = games.find(g => g.id === id);
+            if (!game) return;
+            
+            const newName = prompt('أدخل الاسم الجديد للعبة:', game.name);
+            if (newName === null) return;
+            
+            const newDescription = prompt('أدخل الوصف الجديد للعبة:', game.description);
+            if (newDescription === null) return;
+            
+            const newPrice = prompt('أدخل السعر الجديد للعبة (ل.س):', game.price);
+            if (newPrice === null) return;
+            
+            game.name = newName.trim();
+            game.description = newDescription.trim();
+            game.price = parseInt(newPrice) || game.price;
+            
+            renderGames();
+            saveToLocalStorage();
+            showNotification('success', 'تم تعديل اللعبة بنجاح!');
+        };
+        
+        window.deleteGame = function(id) {
+            if (!confirm('هل أنت متأكد من حذف هذه اللعبة؟')) return;
+            
+            games = games.filter(g => g.id !== id);
+            renderGames();
+            saveToLocalStorage();
+            updateStats();
+            showNotification('success', 'تم حذف اللعبة بنجاح!');
+        };
+        
+        window.editProgram = function(id) {
+            const program = programs.find(p => p.id === id);
+            if (!program) return;
+            
+            const newName = prompt('أدخل الاسم الجديد للبرنامج:', program.name);
+            if (newName === null) return;
+            
+            const newDescription = prompt('أدخل الوصف الجديد للبرنامج:', program.description);
+            if (newDescription === null) return;
+            
+            const newPrice = prompt('أدخل السعر الجديد للبرنامج (ل.س):', program.price);
+            if (newPrice === null) return;
+            
+            program.name = newName.trim();
+            program.description = newDescription.trim();
+            program.price = parseInt(newPrice) || program.price;
+            
+            renderPrograms();
+            saveToLocalStorage();
+            showNotification('success', 'تم تعديل البرنامج بنجاح!');
+        };
+        
+        window.deleteProgram = function(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا البرنامج؟')) return;
+            
+            programs = programs.filter(p => p.id !== id);
+            renderPrograms();
+            saveToLocalStorage();
+            updateStats();
+            showNotification('success', 'تم حذف البرنامج بنجاح!');
+        };
+    </script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/alertify.js/1.13.1/alertify.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/alertify.js/1.13.1/css/alertify.min.css" />
+</body>
+</html>
